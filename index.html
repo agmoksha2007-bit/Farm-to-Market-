@@ -1,0 +1,335 @@
+-
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Farm-to-Market Intelligence</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- Google Fonts for a clean, modern look -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Merriweather+Sans:wght@700&display=swap"
+        rel="stylesheet">
+    <!-- FontAwesome for Icons (using CDN) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js for Analytics -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+
+    <!-- Header Section -->
+    <header class="main-header">
+        <div class="container header-content">
+            <div class="logo-area">
+                <i class="fa-solid fa-leaf logo-icon"></i>
+                <h1>Farm-to-Market <span class="highlight">Intelligence</span></h1>
+            </div>
+            <p class="tagline">Data-Driven Decisions for Smarter Farming.</p>
+        </div>
+    </header>
+
+    <main class="container">
+
+        <!-- Overview Section -->
+        <section class="overview-section animate-up">
+            <h2>Welcome, Farmer</h2>
+            <p>We help you choose the best crops to grow. We look at market prices and seasonal trends to give you the
+                most profitable advice. Simple, clear, and ready for you.</p>
+        </section>
+
+        <!-- Market Insights Section -->
+        <section class="insights-section">
+            <div class="section-title">
+                <h2><i class="fa-solid fa-chart-line"></i> Market Insights</h2>
+                <p>Live demand & price trends</p>
+            </div>
+
+            <div class="cards-grid">
+                <!-- Card 1 -->
+                <div class="insight-card">
+                    <div class="card-header">
+                        <h3>Tomatoes</h3>
+                        <span class="badge high-demand">High Demand</span>
+                    </div>
+                    <div class="card-body">
+                        <div class="price">
+                            <span class="currency">₹</span>45<span class="unit">/kg</span>
+                        </div>
+                        <div class="trend up">
+                            <i class="fa-solid fa-arrow-trend-up"></i> +12% this week
+                        </div>
+                        <div class="season">
+                            <i class="fa-regular fa-sun"></i> Best in Summer
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 2 -->
+                <div class="insight-card">
+                    <div class="card-header">
+                        <h3>Potatoes</h3>
+                        <span class="badge stable">Stable</span>
+                    </div>
+                    <div class="card-body">
+                        <div class="price">
+                            <span class="currency">₹</span>22<span class="unit">/kg</span>
+                        </div>
+                        <div class="trend flat">
+                            <i class="fa-solid fa-minus"></i> No Change
+                        </div>
+                        <div class="season">
+                            <i class="fa-regular fa-snowflake"></i> Best in Winter
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 3 -->
+                <div class="insight-card">
+                    <div class="card-header">
+                        <h3>Onions</h3>
+                        <span class="badge rising">Rising Fast</span>
+                    </div>
+                    <div class="card-body">
+                        <div class="price">
+                            <span class="currency">₹</span>35<span class="unit">/kg</span>
+                        </div>
+                        <div class="trend up">
+                            <i class="fa-solid fa-arrow-trend-up"></i> +8% today
+                        </div>
+                        <div class="season">
+                            <i class="fa-solid fa-cloud-showers-heavy"></i> Monsoon Favored
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Chart Section (New Phase 3) -->
+        <section class="chart-section">
+            <div class="section-title">
+                <h2><i class="fa-solid fa-chart-simple"></i> Price Trends Analysis</h2>
+                <p>Compare current market rates across different crops.</p>
+            </div>
+            <div class="chart-container">
+                <canvas id="priceChart"></canvas>
+            </div>
+        </section>
+
+        <!-- Recommended Crop Section (Highlight) -->
+        <section class="recommendation-section animate-up">
+            <div class="recommendation-card">
+                <div class="rec-icon">
+                    <i class="fa-solid fa-ranking-star"></i>
+                </div>
+                <div class="rec-content">
+                    <h2 class="rec-title">Recommended Crop to Cultivate</h2>
+                    <h1 class="crop-name">Ginger</h1>
+                    <p class="rec-reason">
+                        <strong>Why?</strong> Market demand is peaking due to festival season approaching. Prices are
+                        expected to rise by 20% in the next month. Low maintenance required now.
+                    </p>
+                    <a href="#" class="btn-primary">View Growing Tips</a>
+                </div>
+            </div>
+        </section>
+
+        <!-- Farmer Advisory Section -->
+        <section class="advisory-section">
+            <div class="advisory-box">
+                <h3><i class="fa-solid fa-circle-info"></i> Farmer Advisory</h3>
+                <p>Plan your sowing based on future data, not just today's price. Diversifying your crops can lower your
+                    risk. Always check the soil health card before starting a new season.</p>
+            </div>
+        </section>
+
+        <!-- Subscribe for Alerts Section (New Feature) -->
+        <section class="subscribe-section animate-up">
+            <div class="subscribe-container">
+                <div class="sub-text">
+                    <h2><i class="fa-solid fa-bell"></i> Get Daily Market Alerts</h2>
+                    <p>Don't miss the best time to sell. Receive daily price updates and expert advice directly on your
+                        phone.</p>
+                </div>
+                <div class="sub-form">
+                    <div class="input-group">
+                        <select id="alertType">
+                            <option value="sms">SMS</option>
+                            <option value="email">Email</option>
+                        </select>
+                        <input type="text" id="contactInput" placeholder="Enter Mobile Number">
+                    </div>
+                    <button class="btn-subscribe" onclick="subscribeUser()">
+                        Subscribe Now <i class="fa-solid fa-paper-plane"></i>
+                    </button>
+                    <p id="sub-feedback" class="feedback-text"></p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Toast Notification Container -->
+        <div id="toast-container"></div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="main-footer">
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-col">
+                    <h3>Farm-to-Market</h3>
+                    <p class="impact-statement">Empowering farmers to double their income through intelligent data.</p>
+                </div>
+                <div class="footer-col">
+                    <h4>Quick Links</h4>
+                    <a href="#">Home</a>
+                    <a href="#">Daily Prices</a>
+                    <a href="#">Crop Advice</a>
+                </div>
+                <div class="footer-col">
+                    <h4>Contact</h4>
+                    <p><i class="fa-solid fa-phone"></i> +91 98765 43210</p>
+                    <p><i class="fa-solid fa-envelope"></i> help@farmers.org</p>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p class="hackathon-note">Hackathon Project 2026</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- JavaScript for Interactions -->
+    <script>
+        // --- Chart Initialization (Phase 4 - Dark Mode) ---
+        // Set defaults for dark mode visibility
+        Chart.defaults.color = 'rgba(255, 255, 255, 0.8)';
+        Chart.defaults.borderColor = 'rgba(255, 255, 255, 0.1)';
+
+        const ctx = document.getElementById('priceChart').getContext('2d');
+        const priceChart = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: ['Tomatoes', 'Potatoes', 'Onions', 'Ginger', 'Carrots'],
+                datasets: [{
+                    label: 'Current Market Price (₹/kg)',
+                    data: [45, 22, 35, 120, 60],
+                    backgroundColor: [
+                        'rgba(255, 23, 68, 0.8)',   // Neon Red
+                        'rgba(255, 215, 0, 0.8)',   // Gold
+                        'rgba(213, 0, 249, 0.8)',   // Neon Purple
+                        'rgba(0, 230, 118, 0.8)',   // Neon Green
+                        'rgba(255, 109, 0, 0.8)'    // Neon Orange
+                    ],
+                    borderColor: [
+                        'rgba(255, 23, 68, 1)',
+                        'rgba(255, 215, 0, 1)',
+                        'rgba(213, 0, 249, 1)',
+                        'rgba(0, 230, 118, 1)',
+                        'rgba(255, 109, 0, 1)'
+                    ],
+                    borderWidth: 1,
+                    borderRadius: 6,
+                    barPercentage: 0.6,
+                    hoverBorderWidth: 2,
+                    hoverBorderColor: '#fff' // White border on hover
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false
+                    },
+                    tooltip: {
+                        backgroundColor: 'rgba(30,30,30,0.9)',
+                        titleColor: '#fff',
+                        bodyColor: '#fff',
+                        borderColor: 'rgba(255,255,255,0.2)',
+                        borderWidth: 1,
+                        padding: 10,
+                        titleFont: { size: 14 },
+                        bodyFont: { size: 14 },
+                        callbacks: {
+                            label: function (context) {
+                                return 'Price: ₹' + context.raw + '/kg';
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        grid: {
+                            color: 'rgba(255, 255, 255, 0.05)'
+                        },
+                        ticks: { color: '#b0bec5' },
+                        title: {
+                            display: true,
+                            text: 'Price (₹/kg)',
+                            color: '#fff',
+                            font: { weight: 'bold' }
+                        }
+                    },
+                    x: {
+                        grid: { display: false },
+                        ticks: { color: '#fff', font: { weight: 'bold' } }
+                    }
+                },
+                animation: {
+                    duration: 1500,
+                    easing: 'easeOutQuart'
+                }
+            }
+        });
+
+        // --- Notification Logic ---
+        function subscribeUser() {
+            const type = document.getElementById('alertType').value;
+            const input = document.getElementById('contactInput').value;
+
+            if (input.trim() === "") {
+                showToast("Please enter your details first!", "error");
+                return;
+            }
+
+            // Simulate API call
+            const btn = document.querySelector('.btn-subscribe');
+            const originalText = btn.innerHTML;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Processing...';
+            btn.disabled = true;
+
+            setTimeout(() => {
+                showToast(`Success! ${type.toUpperCase()} alerts enabled for ${input}`, "success");
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+                document.getElementById('contactInput').value = ""; // Clear input
+            }, 1500);
+        }
+
+        function showToast(message, type) {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            toast.innerHTML = type === 'success'
+                ? `<i class="fa-solid fa-circle-check"></i> ${message}`
+                : `<i class="fa-solid fa-circle-exclamation"></i> ${message}`;
+
+            container.appendChild(toast);
+
+            // Trigger animation
+            setTimeout(() => toast.classList.add('show'), 10);
+
+            // Remove after 3 seconds
+            setTimeout(() => {
+                toast.classList.remove('show');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+    </script>
+</body>
+
+</html>

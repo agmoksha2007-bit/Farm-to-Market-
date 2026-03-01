@@ -1,0 +1,9 @@
+
+flask
+flask-sqlalchemy
+flask-login
+flask-bcrypt
+pymysql
+gunicorn
+psycopg2-binary
+whitenoise

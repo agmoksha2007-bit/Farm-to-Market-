@@ -1,0 +1,1019 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vendor Dashboard — Farm-to-Market</title>
+    <meta name="description"
+        content="Vendor marketplace dashboard — post crop requests, sell agri-inputs & track wholesale prices.">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Merriweather+Sans:wght@700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://unpkg.com/htmx.org@1.9.6"></script>
+    <style>
+        /* ── VENDOR THEME OVERRIDES ── */
+        :root {
+            --vendor-primary: #00bcd4;
+            --vendor-glow: rgba(0, 188, 212, 0.25);
+        }
+
+        .logo-icon {
+            color: var(--vendor-primary);
+        }
+
+        .logo-area h1 .highlight {
+            color: var(--vendor-primary);
+        }
+
+        .tagline {
+            background: var(--vendor-primary);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--vendor-primary);
+        }
+
+        /* ── LAYOUT ── */
+        .dash-layout {
+            display: grid;
+            grid-template-columns: 240px 1fr;
+            min-height: calc(100vh - 64px);
+        }
+
+        /* ── SIDEBAR ── */
+        .sidebar {
+            background: rgba(8, 12, 15, 0.97);
+            border-right: 1px solid var(--border-faint);
+            padding: 1.5rem 0;
+            position: sticky;
+            top: 64px;
+            height: calc(100vh - 64px);
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 0.2rem;
+        }
+
+        .sidebar-label {
+            font-size: 0.68rem;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            color: var(--text-muted);
+            padding: 0.75rem 1.25rem 0.25rem;
+            text-transform: uppercase;
+        }
+
+        .sidebar-link {
+            display: flex;
+            align-items: center;
+            gap: 0.7rem;
+            padding: 0.65rem 1.25rem;
+            font-size: 0.88rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+            border-left: 3px solid transparent;
+            transition: all var(--transition);
+            text-decoration: none;
+        }
+
+        .sidebar-link:hover,
+        .sidebar-link.active {
+            background: rgba(0, 188, 212, 0.07);
+            color: var(--vendor-primary);
+            border-left-color: var(--vendor-primary);
+        }
+
+        .sidebar-link i {
+            width: 18px;
+            text-align: center;
+            font-size: 0.9rem;
+        }
+
+        .sidebar-link.danger {
+            color: var(--red);
+        }
+
+        .sidebar-link.danger:hover {
+            background: rgba(255, 82, 82, 0.07);
+            border-left-color: var(--red);
+        }
+
+        /* ── MAIN ── */
+        .dash-main {
+            padding: 2rem 2rem 3rem;
+            overflow-y: auto;
+        }
+
+        /* ── WELCOME BANNER ── */
+        .welcome-banner {
+            background: linear-gradient(135deg, rgba(0, 188, 212, 0.12) 0%, rgba(0, 150, 136, 0.12) 100%);
+            border: 1px solid rgba(0, 188, 212, 0.25);
+            border-radius: var(--radius-lg);
+            padding: 1.75rem 2rem;
+            margin-bottom: 1.75rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .welcome-banner h2 {
+            font-size: 1.6rem;
+            font-weight: 700;
+        }
+
+        .welcome-banner h2 span {
+            color: var(--vendor-primary);
+        }
+
+        .welcome-banner p {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            margin-top: 0.25rem;
+        }
+
+        .welcome-stats {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .stat-pill {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-faint);
+            border-radius: var(--radius-pill);
+            padding: 0.5rem 1rem;
+            text-align: center;
+            min-width: 90px;
+        }
+
+        .stat-pill .stat-val {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--vendor-primary);
+            display: block;
+        }
+
+        .stat-pill .stat-key {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        /* ── SECTION BLOCK ── */
+        .section-block {
+            background: var(--bg-card);
+            border: 1px solid var(--border-faint);
+            border-radius: var(--radius-lg);
+            padding: 1.75rem;
+            margin-bottom: 1.75rem;
+            backdrop-filter: blur(8px);
+            transition: box-shadow var(--transition);
+        }
+
+        .section-block:hover {
+            box-shadow: var(--shadow-card);
+        }
+
+        .section-block.cyan-accent {
+            border-color: rgba(0, 188, 212, 0.22);
+        }
+
+        .section-block.orange-accent {
+            border-color: rgba(255, 152, 0, 0.22);
+        }
+
+        .section-block.green-accent {
+            border-color: rgba(0, 230, 118, 0.22);
+        }
+
+        .block-header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            margin-bottom: 1.25rem;
+            gap: 1rem;
+        }
+
+        .block-title {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+        }
+
+        .block-title h3 {
+            font-size: 1.1rem;
+            font-weight: 700;
+        }
+
+        .block-subtitle {
+            color: var(--text-secondary);
+            font-size: 0.83rem;
+            margin-top: 0.15rem;
+        }
+
+        /* ── FORMS ── */
+        .form-grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.85rem;
+        }
+
+        @media (max-width: 640px) {
+            .form-grid-2 {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .span-2 {
+            grid-column: 1 / -1;
+        }
+
+        /* ── TABLES ── */
+        .table-wrap {
+            overflow-x: auto;
+            border-radius: var(--radius-md);
+        }
+
+        .styled-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.88rem;
+            min-width: 480px;
+        }
+
+        .styled-table thead tr {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .styled-table th {
+            padding: 0.75rem 1rem;
+            text-align: left;
+            color: var(--text-secondary);
+            font-weight: 600;
+            font-size: 0.78rem;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        .styled-table td {
+            padding: 0.75rem 1rem;
+            border-bottom: 1px solid var(--border-faint);
+            color: var(--text-primary);
+            vertical-align: middle;
+        }
+
+        .styled-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .styled-table tbody tr:hover {
+            background: rgba(255, 255, 255, 0.025);
+        }
+
+        /* ── MARKET CARDS ── */
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 1.1rem;
+        }
+
+        .mcard {
+            border-radius: var(--radius-md);
+            padding: 1.2rem;
+            border: 1px solid;
+            transition: transform var(--transition), box-shadow var(--transition);
+        }
+
+        .mcard:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-card);
+        }
+
+        .mcard.cyan-card {
+            background: rgba(0, 188, 212, 0.07);
+            border-color: rgba(0, 188, 212, 0.25);
+        }
+
+        .mcard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 0.85rem;
+            gap: 0.5rem;
+        }
+
+        .mcard-header h4 {
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .mcard-body p {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin-bottom: 0.35rem;
+        }
+
+        .mcard-body p strong {
+            color: var(--text-primary);
+        }
+
+        .mcard-footer {
+            border-top: 1px solid rgba(255, 255, 255, 0.07);
+            padding-top: 0.75rem;
+            margin-top: 0.75rem;
+            font-size: 0.82rem;
+            color: var(--text-muted);
+        }
+
+        /* ── ARRIVAL CARDS ── */
+        .insight-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 1rem;
+        }
+
+        .ins-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-faint);
+            border-radius: var(--radius-md);
+            padding: 1.1rem;
+            transition: all var(--transition);
+        }
+
+        .ins-card:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-card);
+        }
+
+        .ins-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.75rem;
+        }
+
+        .ins-top h4 {
+            font-size: 0.95rem;
+            font-weight: 700;
+        }
+
+        .ins-price {
+            font-size: 1.7rem;
+            font-weight: 700;
+            color: var(--vendor-primary);
+            line-height: 1;
+            margin-bottom: 0.4rem;
+        }
+
+        .ins-price sup {
+            font-size: 0.85rem;
+        }
+
+        .ins-price span {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            font-weight: 400;
+        }
+
+        .ins-detail {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            gap: 0.35rem;
+            margin-bottom: 0.3rem;
+        }
+
+        /* ── CHART ── */
+        .chart-box {
+            background: var(--bg-card);
+            border: 1px solid var(--border-faint);
+            border-radius: var(--radius-lg);
+            padding: 1.5rem;
+            margin-bottom: 1.75rem;
+            height: 300px;
+            position: relative;
+        }
+
+        /* ── LIVE DOT ── */
+        .live-dot {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.7rem;
+            color: var(--text-muted);
+        }
+
+        .live-dot::before {
+            content: '';
+            width: 7px;
+            height: 7px;
+            background: var(--vendor-primary);
+            border-radius: 50%;
+            display: inline-block;
+            animation: pulse 1.5s ease infinite;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+
+            50% {
+                opacity: 0.4;
+                transform: scale(0.8);
+            }
+        }
+
+        /* ── EMPTY ── */
+        .empty {
+            text-align: center;
+            padding: 2.5rem 1rem;
+            color: var(--text-muted);
+        }
+
+        .empty i {
+            font-size: 2rem;
+            display: block;
+            margin-bottom: 0.5rem;
+        }
+
+        /* ── RESPONSIVE ── */
+        @media (max-width: 900px) {
+            .dash-layout {
+                grid-template-columns: 1fr;
+            }
+
+            .sidebar {
+                position: relative;
+                top: 0;
+                height: auto;
+                flex-direction: row;
+                flex-wrap: wrap;
+                padding: 0.5rem;
+                border-right: none;
+                border-bottom: 1px solid var(--border-faint);
+            }
+
+            .sidebar-label {
+                display: none;
+            }
+
+            .sidebar-link {
+                border-left: none;
+                border-bottom: 2px solid transparent;
+                padding: 0.5rem 0.75rem;
+                font-size: 0.78rem;
+            }
+
+            .sidebar-link:hover,
+            .sidebar-link.active {
+                border-left-color: transparent;
+                border-bottom-color: var(--vendor-primary);
+                background: rgba(0, 188, 212, 0.07);
+            }
+
+            .dash-main {
+                padding: 1.25rem 1rem 2rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- ═══════════════════════════════════════════════════════
+         HEADER
+    ════════════════════════════════════════════════════════ -->
+    <header class="main-header">
+        <div class="container header-content">
+            <div class="logo-area">
+                <i class="fa-solid fa-store logo-icon"></i>
+                <h1>Vendor <span class="highlight">Marketplace</span></h1>
+            </div>
+            <nav class="header-nav">
+                <span class="tagline">🏪 Vendor Portal</span>
+                <a href="{{ url_for('logistics_dashboard') }}" class="nav-link cyan">
+                    <i class="fa-solid fa-truck-fast"></i> Logistics
+                </a>
+                <a href="{{ url_for('subsidies') }}" class="nav-link green">
+                    <i class="fa-solid fa-building-columns"></i> Schemes
+                </a>
+                {% if current_user.is_authenticated %}
+                <a href="{{ url_for('logout') }}" class="nav-link red">
+                    <i class="fa-solid fa-right-from-bracket"></i> Logout
+                </a>
+                {% endif %}
+            </nav>
+        </div>
+    </header>
+
+    <!-- ── FLASH MESSAGES ── -->
+    <div class="container">
+        <div class="flash-container">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+            {% for category, message in messages %}
+            <div class="flash-msg {{ category }}">
+                <i
+                    class="fa-solid fa-{% if category == 'success' %}circle-check{% elif category == 'error' %}circle-exclamation{% else %}circle-info{% endif %}"></i>
+                {{ message }}
+            </div>
+            {% endfor %}
+            {% endif %}
+            {% endwith %}
+        </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════
+         DASHBOARD LAYOUT
+    ════════════════════════════════════════════════════════ -->
+    <div class="dash-layout">
+
+        <!-- — SIDEBAR — -->
+        <aside class="sidebar">
+            <span class="sidebar-label">Dashboard</span>
+            <a href="#overview" class="sidebar-link active">
+                <i class="fa-solid fa-gauge-high"></i> Overview
+            </a>
+            <a href="#post-demand" class="sidebar-link">
+                <i class="fa-solid fa-bullhorn"></i> Request Crops
+            </a>
+            <a href="#sell-inputs" class="sidebar-link">
+                <i class="fa-solid fa-seedling"></i> Sell Inputs
+            </a>
+            <a href="#my-demands" class="sidebar-link">
+                <i class="fa-solid fa-list-check"></i> My Demands
+            </a>
+            <a href="#my-inputs" class="sidebar-link">
+                <i class="fa-solid fa-boxes-packing"></i> My Listed Inputs
+            </a>
+
+            <span class="sidebar-label">Market</span>
+            <a href="#marketplace" class="sidebar-link">
+                <i class="fa-solid fa-shop"></i> Marketplace Feed
+            </a>
+            <a href="#arrivals" class="sidebar-link">
+                <i class="fa-solid fa-boxes-stacked"></i> Market Arrivals
+            </a>
+            <a href="#analytics" class="sidebar-link">
+                <i class="fa-solid fa-chart-pie"></i> Price Analytics
+            </a>
+
+            <span class="sidebar-label">Services</span>
+            <a href="{{ url_for('logistics_dashboard') }}" class="sidebar-link">
+                <i class="fa-solid fa-truck-fast"></i> Logistics
+            </a>
+            <a href="{{ url_for('add_transport') }}" class="sidebar-link">
+                <i class="fa-solid fa-truck-moving"></i> Add Transport
+            </a>
+            <a href="{{ url_for('add_warehouse') }}" class="sidebar-link">
+                <i class="fa-solid fa-warehouse"></i> Add Warehouse
+            </a>
+
+            <span class="sidebar-label">Account</span>
+            <a href="{{ url_for('logout') }}" class="sidebar-link danger">
+                <i class="fa-solid fa-right-from-bracket"></i> Logout
+            </a>
+        </aside>
+
+        <!-- — MAIN — -->
+        <main class="dash-main">
+
+            <!-- ── WELCOME BANNER ── -->
+            <section id="overview" class="welcome-banner animate-up">
+                <div>
+                    <h2>Welcome, <span>{{ current_user.username if current_user.is_authenticated else 'Vendor' }}</span>
+                        🏪</h2>
+                    <p>Track market arrivals, post crop demands & manage your agri-input inventory.</p>
+                </div>
+                <div class="welcome-stats">
+                    <div class="stat-pill">
+                        <span class="stat-val">{{ user.demands | length }}</span>
+                        <span class="stat-key">Demands</span>
+                    </div>
+                    <div class="stat-pill">
+                        <span class="stat-val">{{ my_inputs | length }}</span>
+                        <span class="stat-key">Inputs Listed</span>
+                    </div>
+                    <div class="stat-pill">
+                        <span class="stat-val">{{ listings | length }}</span>
+                        <span class="stat-key">Available Crops</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ── REQUEST CROPS (Post Demand) ── -->
+            <section id="post-demand" class="section-block cyan-accent animate-up">
+                <div class="block-header">
+                    <div class="block-title">
+                        <i class="fa-solid fa-bullhorn fa-lg" style="color: var(--vendor-primary);"></i>
+                        <div>
+                            <h3>Request Crops from Farmers</h3>
+                            <p class="block-subtitle">Tell farmers exactly what you need — quantity, price & delivery
+                                date.</p>
+                        </div>
+                    </div>
+                </div>
+                <form method="POST" class="form-grid-2">
+                    <div class="form-group">
+                        <label class="form-label">Crop Name</label>
+                        <input type="text" name="crop_name" placeholder="e.g. Organic Carrots, Wheat" required
+                            class="form-input">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Quantity Needed (kg)</label>
+                        <input type="number" name="quantity_kg" placeholder="e.g. 1000" min="1" required
+                            class="form-input">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Target Price / kg (₹)</label>
+                        <input type="number" step="0.01" name="max_price_per_kg" placeholder="e.g. 40.00" min="0"
+                            required class="form-input">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Date Needed By</label>
+                        <input type="date" name="date_needed_by" required class="form-input">
+                    </div>
+                    <div class="form-group span-2">
+                        <button type="submit" class="btn btn-cyan">
+                            <i class="fa-solid fa-paper-plane"></i> Post Demand to Farmers
+                        </button>
+                    </div>
+                </form>
+            </section>
+
+            <!-- ── SELL AGRI-INPUTS ── -->
+            <section id="sell-inputs" class="section-block orange-accent animate-up">
+                <div class="block-header">
+                    <div class="block-title">
+                        <i class="fa-solid fa-seedling fa-lg" style="color: var(--orange);"></i>
+                        <div>
+                            <h3>Sell Agri-Inputs to Farmers</h3>
+                            <p class="block-subtitle">List fertilizers, seeds & pesticides available at your store.</p>
+                        </div>
+                    </div>
+                </div>
+                <form method="POST" class="form-grid-2">
+                    <div class="form-group">
+                        <label class="form-label">Product Name</label>
+                        <input type="text" name="product_name" placeholder="e.g. Urea Fertilizer, Tomato Seeds" required
+                            class="form-input">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Category</label>
+                        <select name="category" required class="form-select">
+                            <option value="" disabled selected>Select Category</option>
+                            <option value="Fertilizer">🌱 Fertilizer</option>
+                            <option value="Pesticide">🛡️ Pesticide</option>
+                            <option value="Seeds">🌾 Seeds</option>
+                            <option value="Machinery">⚙️ Machinery</option>
+                            <option value="Other">📦 Other</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Quantity Available</label>
+                        <input type="number" name="quantity" placeholder="e.g. 200 bags" required class="form-input">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Price (₹)</label>
+                        <input type="number" step="0.01" name="price" placeholder="e.g. 350.00" min="0" required
+                            class="form-input">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Location / Hub</label>
+                        <input type="text" name="location_hub" placeholder="e.g. Panchayat Office, Block A" required
+                            class="form-input">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Valid Until (Expiry)</label>
+                        <input type="date" name="expiry_date" required class="form-input">
+                    </div>
+                    <div class="form-group span-2">
+                        <label class="form-label">Description (Optional)</label>
+                        <textarea name="description" placeholder="Any extra details about condition, packaging, etc."
+                            rows="2" class="form-input" style="resize:vertical;"></textarea>
+                    </div>
+                    <div class="form-group span-2">
+                        <button type="submit" class="btn btn-orange">
+                            <i class="fa-solid fa-tag"></i> List Item for Farmers
+                        </button>
+                    </div>
+                </form>
+            </section>
+
+            <!-- ── MY DEMANDS ── -->
+            <section id="my-demands" class="section-block animate-up">
+                <div class="block-header">
+                    <div class="block-title">
+                        <i class="fa-solid fa-list-check fa-lg" style="color: var(--vendor-primary);"></i>
+                        <div>
+                            <h3>My Active Demands</h3>
+                            <p class="block-subtitle">All crop requests you've posted to farmers.</p>
+                        </div>
+                    </div>
+                    <span class="badge badge-cyan">{{ user.demands | length }} Active</span>
+                </div>
+
+                {% if user.demands %}
+                <div class="table-wrap">
+                    <table class="styled-table">
+                        <thead>
+                            <tr>
+                                <th>Crop</th>
+                                <th>Qty (kg)</th>
+                                <th>Target Price</th>
+                                <th>Needed By</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for demand in user.demands %}
+                            <tr>
+                                <td><strong>🌾 {{ demand.crop_name }}</strong></td>
+                                <td>{{ demand.quantity_kg }} kg</td>
+                                <td><strong style="color: var(--vendor-primary);">₹{{ demand.max_price_per_kg
+                                        }}</strong>/kg</td>
+                                <td>{{ demand.date_needed_by }}</td>
+                                <td><span class="badge badge-cyan">{{ demand.status }}</span></td>
+                                <td>
+                                    <a href="{{ url_for('delete_demand', id=demand.id) }}" class="btn btn-sm btn-red"
+                                        onclick="return confirm('Remove this demand?')">
+                                        <i class="fa-solid fa-trash"></i> Remove
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="empty">
+                    <i class="fa-regular fa-folder-open"></i>
+                    No active demands yet. Post a crop request above!
+                </div>
+                {% endif %}
+            </section>
+
+            <!-- ── MY LISTED INPUTS ── -->
+            <section id="my-inputs" class="section-block animate-up">
+                <div class="block-header">
+                    <div class="block-title">
+                        <i class="fa-solid fa-boxes-packing fa-lg" style="color: var(--orange);"></i>
+                        <div>
+                            <h3>My Listed Agri-Inputs</h3>
+                            <p class="block-subtitle">Products you're currently selling to farmers.</p>
+                        </div>
+                    </div>
+                    <span class="badge badge-orange">{{ my_inputs | length }} Items</span>
+                </div>
+
+                {% if my_inputs %}
+                <div class="table-wrap">
+                    <table class="styled-table">
+                        <thead>
+                            <tr>
+                                <th>Product</th>
+                                <th>Category</th>
+                                <th>Qty</th>
+                                <th>Price</th>
+                                <th>Location</th>
+                                <th>Expires</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in my_inputs %}
+                            <tr>
+                                <td><strong>{{ item.product_name }}</strong></td>
+                                <td><span class="badge badge-orange">{{ item.category }}</span></td>
+                                <td>{{ item.quantity_available }}</td>
+                                <td><strong style="color: var(--orange);">₹{{ item.price }}</strong></td>
+                                <td>{{ item.location_hub }}</td>
+                                <td>{{ item.expiry_date }}</td>
+                                <td>
+                                    <a href="{{ url_for('delete_input', id=item.id) }}" class="btn btn-sm btn-red"
+                                        onclick="return confirm('Remove this listing?')">
+                                        <i class="fa-solid fa-trash"></i> Remove
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="empty">
+                    <i class="fa-solid fa-store-slash"></i>
+                    No agri-inputs listed yet. Add items for farmers above!
+                </div>
+                {% endif %}
+            </section>
+
+            <!-- ── MARKETPLACE FEED — Live ── -->
+            <section id="marketplace" class="section-block cyan-accent animate-up"
+                hx-get="{{ url_for('vendor_dashboard') }}" hx-trigger="every 10s" hx-select="#marketplace"
+                hx-swap="outerHTML">
+                <div class="block-header">
+                    <div class="block-title">
+                        <i class="fa-solid fa-shop fa-lg" style="color: var(--vendor-primary);"></i>
+                        <div>
+                            <h3>Marketplace Feed — Buy from Farmers</h3>
+                            <p class="block-subtitle">All available crop listings. Contact farmers directly.</p>
+                        </div>
+                    </div>
+                    <span class="live-dot">Live</span>
+                </div>
+
+                {% if listings %}
+                <div class="card-grid">
+                    {% for listing in listings %}
+                    <div class="mcard cyan-card">
+                        <div class="mcard-header">
+                            <h4>🌿 {{ listing.crop_name }}</h4>
+                            <span class="badge badge-cyan">₹{{ listing.price_per_kg }}/kg</span>
+                        </div>
+                        <div class="mcard-body">
+                            <p><i class="fa-solid fa-weight-hanging"></i> Qty: <strong>{{ listing.quantity_kg }}
+                                    kg</strong></p>
+                            <p><i class="fa-regular fa-calendar"></i> Harvest: <strong>{{ listing.harvest_date
+                                    }}</strong></p>
+                            <p><i class="fa-solid fa-user"></i> Farmer: <strong>{{ listing.farmer.username }}</strong>
+                            </p>
+                            <p><i class="fa-solid fa-location-dot"></i> {{ listing.farmer.location }}</p>
+                        </div>
+                        {% if listing.farmer.phone %}
+                        <a href="tel:{{ listing.farmer.phone }}" class="contact-btn cyan-btn">
+                            <i class="fa-solid fa-phone"></i> Contact Farmer
+                        </a>
+                        {% else %}
+                        <button class="contact-btn disabled" disabled>No Contact Info</button>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="empty">
+                    <i class="fa-solid fa-inbox"></i>
+                    No crops listed by farmers yet. Check back soon!
+                </div>
+                {% endif %}
+            </section>
+
+            <!-- ── MARKET ARRIVALS ── -->
+            <section id="arrivals">
+                <div class="section-title">
+                    <h2><i class="fa-solid fa-boxes-stacked" style="color: var(--vendor-primary);"></i> Market Arrivals
+                    </h2>
+                    <p>Live supply volumes & wholesale rates</p>
+                </div>
+                <div class="insight-grid">
+                    <div class="ins-card">
+                        <div class="ins-top">
+                            <h4>Tomatoes</h4>
+                            <span class="badge badge-cyan">High Supply</span>
+                        </div>
+                        <div class="ins-price"><sup>₹</sup>42<span>/kg</span></div>
+                        <div class="ins-detail"><i class="fa-solid fa-truck"></i> 50 Trucks Arrived</div>
+                        <div class="ins-detail"><i class="fa-solid fa-tag"></i> Wholesale: ₹38–40</div>
+                    </div>
+                    <div class="ins-card">
+                        <div class="ins-top">
+                            <h4>Potatoes</h4>
+                            <span class="badge badge-outline-stable">Steady</span>
+                        </div>
+                        <div class="ins-price"><sup>₹</sup>20<span>/kg</span></div>
+                        <div class="ins-detail"><i class="fa-solid fa-truck"></i> 30 Trucks Arrived</div>
+                        <div class="ins-detail"><i class="fa-solid fa-tag"></i> Wholesale: ₹18–20</div>
+                    </div>
+                    <div class="ins-card">
+                        <div class="ins-top">
+                            <h4>Ginger</h4>
+                            <span class="badge badge-outline-rising">Low Stock</span>
+                        </div>
+                        <div class="ins-price"><sup>₹</sup>120<span>/kg</span></div>
+                        <div class="ins-detail"><i class="fa-solid fa-arrow-trend-up"></i> Price Spiking</div>
+                        <div class="ins-detail"><i class="fa-solid fa-tag"></i> Wholesale: ₹110–115</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ── PRICE ANALYTICS CHART ── -->
+            <section id="analytics" style="margin-top: 1.75rem;">
+                <div class="section-title">
+                    <h2><i class="fa-solid fa-chart-pie" style="color: var(--vendor-primary);"></i> Price Analytics</h2>
+                    <p>Wholesale vs Retail margin trends — last 7 days</p>
+                </div>
+                <div class="chart-box">
+                    <canvas id="vendorChart"></canvas>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- ── FOOTER ── -->
+    <footer class="main-footer">
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-col">
+                    <h3 style="color: var(--vendor-primary);"><i class="fa-solid fa-store"></i> Vendor Marketplace</h3>
+                    <p class="impact-statement">Connecting vendors directly to farmers for transparent, fair trade.</p>
+                </div>
+                <div class="footer-col">
+                    <h4>Vendor Links</h4>
+                    <a href="{{ url_for('logistics_dashboard') }}">Logistics</a>
+                    <a href="{{ url_for('add_transport') }}">Add Transport</a>
+                    <a href="{{ url_for('add_warehouse') }}">Add Warehouse</a>
+                </div>
+                <div class="footer-col">
+                    <h4>Contact Support</h4>
+                    <p><i class="fa-solid fa-phone"></i> +91 98765 00000</p>
+                    <p><i class="fa-solid fa-envelope"></i> vendor-support@market.org</p>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p class="hackathon-note">🏆 Hackathon Project 2026 — Farm-to-Market Intelligence</p>
+            </div>
+        </div>
+    </footer>
+
+    <div id="toast-container"></div>
+
+    <script>
+        Chart.defaults.color = 'rgba(255,255,255,0.75)';
+        Chart.defaults.borderColor = 'rgba(255,255,255,0.07)';
+
+        const ctx = document.getElementById('vendorChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+                datasets: [{
+                    label: 'Tomato Wholesale (₹/kg)',
+                    data: [30, 32, 35, 33, 38, 40, 42],
+                    borderColor: '#00bcd4',
+                    backgroundColor: 'rgba(0,188,212,0.15)',
+                    tension: 0.4, fill: true, borderWidth: 2, pointRadius: 4
+                }, {
+                    label: 'Potato Wholesale (₹/kg)',
+                    data: [18, 18, 19, 19, 20, 20, 20],
+                    borderColor: '#ffca28',
+                    backgroundColor: 'rgba(255,202,40,0.1)',
+                    tension: 0.4, fill: true, borderWidth: 2, pointRadius: 4
+                }]
+            },
+            options: {
+                responsive: true, maintainAspectRatio: false,
+                plugins: {
+                    legend: { position: 'top', labels: { color: '#ccc', boxWidth: 12 } },
+                    tooltip: {
+                        mode: 'index', intersect: false,
+                        backgroundColor: 'rgba(15,20,18,0.95)',
+                        titleColor: '#fff', bodyColor: '#ccc',
+                        borderColor: 'rgba(255,255,255,0.1)', borderWidth: 1, padding: 10
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        grid: { color: 'rgba(255,255,255,0.05)' },
+                        ticks: { color: '#90a4ae' }
+                    },
+                    x: { grid: { display: false }, ticks: { color: '#ccc' } }
+                },
+                animation: { duration: 1200, easing: 'easeOutQuart' }
+            }
+        });
+
+        // Highlight sidebar on scroll
+        const sideLinks = document.querySelectorAll('.sidebar-link[href^="#"]');
+        window.addEventListener('scroll', () => {
+            let current = '';
+            document.querySelectorAll('section[id]').forEach(s => {
+                if (window.scrollY >= s.offsetTop - 120) current = s.id;
+            });
+            sideLinks.forEach(l => {
+                l.classList.toggle('active', l.getAttribute('href') === '#' + current);
+            });
+        });
+    </script>
+</body>
+
+</html>

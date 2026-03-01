@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Government Subsidies | Farm-to-Market</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .filter-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 15px 25px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .scheme-card {
+            background: rgba(30, 40, 35, 0.6);
+            border: 1px solid rgba(0, 230, 118, 0.2);
+            border-radius: 16px;
+            padding: 25px;
+            transition: transform 0.2s, box-shadow 0.2s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .scheme-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+            border-color: rgba(0, 230, 118, 0.5);
+        }
+
+        .scheme-badge {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(0, 230, 118, 0.2);
+            color: #00e676;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+
+        .benefit-highlight {
+            font-size: 1.2rem;
+            color: #ffca28;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+
+        .apply-btn {
+            display: inline-block;
+            background: #00e676;
+            color: #000;
+            padding: 8px 16px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            margin-top: 15px;
+            transition: background 0.2s;
+        }
+
+        .apply-btn:hover {
+            background: #00c853;
+        }
+
+        select {
+            padding: 10px;
+            border-radius: 8px;
+            background: #222;
+            color: #fff;
+            border: 1px solid #444;
+            cursor: pointer;
+        }
+    </style>
+</head>
+
+<body>
+    <header class="main-header">
+        <div class="container header-content">
+            <div class="logo-area">
+                <i class="fa-solid fa-hand-holding-dollar logo-icon"></i>
+                <h1>Govt. <span class="highlight">Subsidies</span></h1>
+            </div>
+            <div style="display: flex; align-items: center; gap: 1rem;">
+                <a href="{{ url_for('index') }}" style="color: #fff; text-decoration: none; margin-right: 15px;">
+                    <i class="fa-solid fa-house"></i> Home
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <!-- Filter Section -->
+        <div class="filter-bar">
+            <h3 style="margin: 0; color: #fff;">Find Schemes for You</h3>
+            <form action="{{ url_for('subsidies') }}" method="get" style="display: flex; gap: 10px;">
+                <select name="category" onchange="this.form.submit()">
+                    <option value="">All Categories</option>
+                    <option value="Financial Support" {% if selected_category=='Financial Support' %}selected{% endif
+                        %}>Financial Support</option>
+                    <option value="Insurance" {% if selected_category=='Insurance' %}selected{% endif %}>Crop Insurance
+                    </option>
+                    <option value="Machinery" {% if selected_category=='Machinery' %}selected{% endif %}>Machinery &
+                        Tools</option>
+                    <option value="Seeds" {% if selected_category=='Seeds' %}selected{% endif %}>Seeds & Inputs</option>
+                    <option value="Loan" {% if selected_category=='Loan' %}selected{% endif %}>Loans & KCC</option>
+                </select>
+            </form>
+        </div>
+
+        <!-- Schemes Grid -->
+        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(350px, 1fr)); gap: 25px;">
+            {% for scheme in schemes %}
+            <div class="scheme-card">
+                <span class="scheme-badge">{{ scheme.category }}</span>
+                <h3 style="color: #fff; margin-top: 0; padding-right: 80px;">{{ scheme.scheme_name }}</h3>
+
+                <p class="benefit-highlight"><i class="fa-solid fa-gift"></i> {{ scheme.benefit_amount }}</p>
+
+                <p style="color: #aaa; font-size: 0.95rem; line-height: 1.5; margin-bottom: 20px;">
+                    <strong style="color: #fff;">Eligibility:</strong><br>
+                    {{ scheme.eligibility }}
+                </p>
+
+                <a href="{{ scheme.govt_link }}" target="_blank" class="apply-btn">
+                    Apply on Generic Portal <i class="fa-solid fa-external-link-alt"
+                        style="font-size: 0.8rem; margin-left: 5px;"></i>
+                </a>
+            </div>
+            {% else %}
+            <div style="grid-column: 1/-1; text-align: center; padding: 40px; color: #888;">
+                <i class="fa-solid fa-folder-open" style="font-size: 3rem; margin-bottom: 15px;"></i>
+                <p>No schemes found for this category.</p>
+                <a href="{{ url_for('subsidies') }}" style="color: #00e676;">View All Schemes</a>
+            </div>
+            {% endfor %}
+        </div>
+
+    </main>
+
+</body>
+
+</html>

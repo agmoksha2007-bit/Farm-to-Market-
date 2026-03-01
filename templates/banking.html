@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>E-Gram Banking Kiosk | Farm-to-Market</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .kiosk-container {
+            max-width: 800px;
+            margin: 2rem auto;
+            background: rgba(0, 0, 0, 0.6);
+            border: 2px solid #00e676;
+            border-radius: 20px;
+            padding: 40px;
+            text-align: center;
+            box-shadow: 0 0 30px rgba(0, 230, 118, 0.2);
+        }
+
+        .step-circle {
+            width: 40px;
+            height: 40px;
+            background: #333;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 10px;
+            border: 2px solid #555;
+            font-weight: bold;
+        }
+
+        .step-active .step-circle {
+            background: #00e676;
+            color: #000;
+            border-color: #00e676;
+        }
+
+        .fingerprint-area {
+            width: 120px;
+            height: 120px;
+            border: 2px dashed #00e676;
+            border-radius: 12px;
+            margin: 20px auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .fingerprint-area:hover {
+            background: rgba(0, 230, 118, 0.1);
+        }
+
+        .fingerprint-icon {
+            font-size: 3rem;
+            color: #00e676;
+            animation: pulse-green 2s infinite;
+        }
+
+        @keyframes pulse-green {
+            0% {
+                opacity: 0.5;
+                transform: scale(0.95);
+            }
+
+            50% {
+                opacity: 1;
+                transform: scale(1.05);
+            }
+
+            100% {
+                opacity: 0.5;
+                transform: scale(0.95);
+            }
+        }
+
+        .scan-line {
+            width: 100%;
+            height: 2px;
+            background: #00e676;
+            position: absolute;
+            top: 0;
+            left: 0;
+            animation: scan 1.5s infinite linear;
+            display: none;
+        }
+
+        @keyframes scan {
+            0% {
+                top: 0;
+            }
+
+            100% {
+                top: 100%;
+            }
+        }
+
+        .tx-card {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 15px;
+            border-radius: 8px;
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            border-left: 4px solid #00e676;
+        }
+    </style>
+</head>
+
+<body>
+    <header class="main-header">
+        <div class="container header-content">
+            <div class="logo-area">
+                <i class="fa-solid fa-building-columns logo-icon"></i>
+                <h1>DBT <span class="highlight">Banking Kiosk</span></h1>
+            </div>
+            <a href="{{ url_for('index') }}" style="color: #fff; text-decoration: none;">
+                <i class="fa-solid fa-house"></i> Exit Kiosk
+            </a>
+        </div>
+    </header>
+
+    <main class="container">
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        <div style="margin-top: 20px;">
+            {% for category, message in messages %}
+            <div class="toast {{ category }} show"
+                style="position: relative; right: auto; bottom: auto; display: block; max-width: 600px; margin: 0 auto 20px;">
+                <i class="fa-solid fa-check-circle"></i> {{ message }}
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+        {% endwith %}
+
+        <div class="kiosk-container">
+            <h2 style="color: #fff; margin-bottom: 30px;">Claim Government Benefits</h2>
+
+            <form id="bankingForm" method="POST" enctype="multipart/form-data">
+
+                <!-- Step 1: Proof -->
+                <div style="text-align: left; margin-bottom: 30px;">
+                    <h3 style="color: #aaa; margin-bottom: 15px;">1. Upload Identity Proof (Aadhar/Ration Card)</h3>
+                    <input type="file" name="proof" required
+                        style="padding: 15px; background: #222; border: 1px solid #444; border-radius: 8px; width: 100%; color: #fff;">
+                </div>
+
+                <!-- Step 2: Scheme -->
+                <div style="text-align: left; margin-bottom: 30px;">
+                    <h3 style="color: #aaa; margin-bottom: 15px;">2. Select Benefit Scheme</h3>
+                    <select name="scheme" required
+                        style="padding: 15px; background: #222; border: 1px solid #444; border-radius: 8px; width: 100%; color: #fff; cursor: pointer;">
+                        <option value="Pongal Festival Bonus">Pongal Festival Bonus (₹2000)</option>
+                        <option value="Drought Relief Fund">Drought Relief Fund (₹3000)</option>
+                        <option value="PM-KISAN Installment">PM-KISAN Installment (₹2000)</option>
+                        <option value="Pension Scheme">Old Age Pension (₹1000)</option>
+                    </select>
+                </div>
+
+                <!-- Step 3: Biometric -->
+                <div style="margin-bottom: 30px;">
+                    <h3 style="color: #aaa; margin-bottom: 15px;">3. Biometric Authentication</h3>
+                    <p style="color: #666; font-size: 0.9rem;">Place thumb on scanner</p>
+
+                    <div class="fingerprint-area" id="fingerprintBtn" onclick="simulateScan()">
+                        <div style="position: relative; width: 60px; height: 60px;">
+                            <i class="fa-solid fa-fingerprint fingerprint-icon"></i>
+                            <div class="scan-line" id="scanLine"></div>
+                        </div>
+                    </div>
+                    <p id="scanStatus" style="color: #00e676; font-weight: bold; min-height: 24px;"></p>
+                </div>
+
+                <!-- Complete -->
+                <button type="submit" id="submitBtn" disabled
+                    style="background: #444; color: #aaa; padding: 15px 40px; border: none; border-radius: 30px; font-size: 1.2rem; font-weight: bold; cursor: not-allowed; transition: 0.3s;">
+                    <i class="fa-solid fa-indian-rupee-sign"></i> Authenticate & Claim Funds
+                </button>
+
+            </form>
+        </div>
+
+        <!-- Help Section -->
+        <div style="margin-top: 40px; text-align: center; color: #fff;">
+            <h3><i class="fa-solid fa-headset"></i> Need Help?</h3>
+            <div style="display: flex; justify-content: center; gap: 20px; margin-top: 20px; flex-wrap: wrap;">
+                <div style="background: rgba(255,255,255,0.1); padding: 20px; border-radius: 12px; min-width: 200px;">
+                    <i class="fa-solid fa-phone" style="font-size: 1.5rem; color: #00e676; margin-bottom: 10px;"></i>
+                    <p>Kisan Call Center</p>
+                    <a href="tel:18001801551"
+                        style="color: #fff; font-weight: bold; text-decoration: none;">1800-180-1551</a>
+                </div>
+                <div style="background: rgba(255,255,255,0.1); padding: 20px; border-radius: 12px; min-width: 200px;">
+                    <i class="fa-solid fa-location-dot"
+                        style="font-size: 1.5rem; color: #ffca28; margin-bottom: 10px;"></i>
+                    <p>Nearest E-Seva Kendra</p>
+                    <a href="#" style="color: #fff; font-weight: bold; text-decoration: none;">Find Center</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Transaction History -->
+        {% if history %}
+        <div class="kiosk-container" style="text-align: left; margin-top: 40px;">
+            <h3 style="color: #fff; margin-bottom: 20px;">Recent Transactions</h3>
+            {% for tx in history %}
+            <div class="tx-card">
+                <div>
+                    <strong style="color: #fff;">{{ tx.description }}</strong><br>
+                    <small style="color: #aaa;">{{ tx.timestamp.strftime('%Y-%m-%d %H:%M') }}</small>
+                </div>
+                <div style="text-align: right;">
+                    <strong style="color: #00e676;">+ ₹{{ tx.amount }}</strong><br>
+                    <span
+                        style="font-size: 0.8rem; background: rgba(0,230,118,0.2); color: #00e676; padding: 2px 8px; border-radius: 4px;">{{
+                        tx.status }}</span>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+    </main>
+
+    <script>
+        function simulateScan() {
+            const scanLine = document.getElementById('scanLine');
+            const status = document.getElementById('scanStatus');
+            const submitBtn = document.getElementById('submitBtn');
+            const area = document.querySelector('.fingerprint-area');
+
+            // Start Animation
+            scanLine.style.display = 'block';
+            status.innerText = "Scanning Biometric Data...";
+            area.style.borderColor = '#fff';
+
+            setTimeout(() => {
+                scanLine.style.display = 'none';
+                status.innerHTML = '<i class="fa-solid fa-check"></i> Verified Successfully';
+                area.style.borderColor = '#00e676';
+                area.style.background = 'rgba(0,230,118,0.1)';
+
+                // Enable Submit
+                submitBtn.disabled = false;
+                submitBtn.style.background = '#00e676';
+                submitBtn.style.color = '#000';
+                submitBtn.style.cursor = 'pointer';
+                submitBtn.style.boxShadow = '0 0 20px rgba(0,230,118,0.4)';
+            }, 2500);
+        }
+    </script>
+</body>
+
+</html>

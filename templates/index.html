@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Farm-to-Market Intelligence — Home</title>
+    <meta name="description"
+        content="A data-driven platform connecting farmers and vendors for smarter agriculture and fair market prices.">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Merriweather+Sans:wght@700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* ── HERO ── */
+        .hero-page {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 2rem 1.25rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-page::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background:
+                radial-gradient(ellipse 60% 50% at 20% 10%, rgba(0, 230, 118, 0.10) 0%, transparent 70%),
+                radial-gradient(ellipse 50% 40% at 80% 90%, rgba(0, 188, 212, 0.10) 0%, transparent 70%);
+            pointer-events: none;
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: rgba(0, 230, 118, 0.1);
+            border: 1px solid rgba(0, 230, 118, 0.3);
+            color: var(--green-primary);
+            font-size: 0.78rem;
+            font-weight: 700;
+            padding: 0.4rem 1rem;
+            border-radius: var(--radius-pill);
+            margin-bottom: 1.5rem;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            animation: fadeSlideUp 0.5s ease both;
+        }
+
+        .hero-title {
+            font-family: 'Merriweather Sans', sans-serif;
+            font-size: clamp(2.2rem, 6vw, 4rem);
+            font-weight: 800;
+            line-height: 1.15;
+            color: var(--text-primary);
+            margin-bottom: 1rem;
+            animation: fadeSlideUp 0.6s 0.1s ease both;
+        }
+
+        .hero-title .green {
+            color: var(--green-primary);
+        }
+
+        .hero-sub {
+            font-size: 1rem;
+            color: var(--text-secondary);
+            max-width: 520px;
+            line-height: 1.7;
+            margin-bottom: 2.5rem;
+            animation: fadeSlideUp 0.6s 0.2s ease both;
+        }
+
+        /* ── CHOICE CARDS ── */
+        .choice-grid {
+            display: flex;
+            gap: 1.5rem;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-bottom: 2rem;
+            animation: fadeSlideUp 0.6s 0.3s ease both;
+        }
+
+        .choice-card {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-lg);
+            width: 260px;
+            padding: 2.5rem 2rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.85rem;
+            text-decoration: none;
+            color: var(--text-primary);
+            transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease, background 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .choice-card::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .choice-card:hover {
+            transform: translateY(-8px);
+        }
+
+        .choice-card.farmer-card:hover {
+            border-color: rgba(0, 230, 118, 0.5);
+            box-shadow: 0 20px 60px rgba(0, 230, 118, 0.12);
+            background: rgba(0, 230, 118, 0.06);
+        }
+
+        .choice-card.vendor-card:hover {
+            border-color: rgba(0, 188, 212, 0.5);
+            box-shadow: 0 20px 60px rgba(0, 188, 212, 0.12);
+            background: rgba(0, 188, 212, 0.06);
+        }
+
+        .choice-icon {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .farmer-card .choice-icon {
+            background: rgba(0, 230, 118, 0.12);
+            color: var(--green-primary);
+            border: 1px solid rgba(0, 230, 118, 0.25);
+        }
+
+        .vendor-card .choice-icon {
+            background: rgba(0, 188, 212, 0.12);
+            color: var(--cyan-primary);
+            border: 1px solid rgba(0, 188, 212, 0.25);
+        }
+
+        .choice-card h2 {
+            font-size: 1.15rem;
+            font-weight: 700;
+            margin: 0;
+        }
+
+        .choice-card p {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin: 0;
+        }
+
+        .choice-cta {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            padding: 0.55rem 1.2rem;
+            border-radius: var(--radius-pill);
+            font-size: 0.82rem;
+            font-weight: 700;
+            margin-top: 0.5rem;
+        }
+
+        .farmer-card .choice-cta {
+            background: var(--green-primary);
+            color: #000;
+        }
+
+        .vendor-card .choice-cta {
+            background: var(--cyan-primary);
+            color: #000;
+        }
+
+        /* ── REGISTER LINK ── */
+        .hero-register {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            animation: fadeSlideUp 0.6s 0.4s ease both;
+        }
+
+        .hero-register a {
+            color: var(--text-secondary);
+            text-decoration: underline;
+            text-underline-offset: 3px;
+            transition: color var(--transition);
+        }
+
+        .hero-register a:hover {
+            color: var(--text-primary);
+        }
+
+        /* ── STATS STRIP ── */
+        .stats-strip {
+            display: flex;
+            gap: 2rem;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-top: 3rem;
+            padding-top: 2.5rem;
+            border-top: 1px solid var(--border-faint);
+            width: 100%;
+            max-width: 600px;
+            animation: fadeSlideUp 0.6s 0.5s ease both;
+        }
+
+        .strip-stat {
+            text-align: center;
+        }
+
+        .strip-stat .s-val {
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: var(--green-primary);
+            display: block;
+        }
+
+        .strip-stat .s-key {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        /* ── FLASH MESSAGES ── */
+        .hero-flash {
+            position: fixed;
+            top: 1rem;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 999;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            min-width: 300px;
+        }
+
+        @keyframes fadeSlideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Flash messages at top -->
+    <div class="hero-flash">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        {% for category, message in messages %}
+        <div class="flash-msg {{ category }}">
+            <i
+                class="fa-solid fa-{% if category == 'success' %}circle-check{% elif category == 'error' %}circle-exclamation{% else %}circle-info{% endif %}"></i>
+            {{ message }}
+        </div>
+        {% endfor %}
+        {% endif %}
+        {% endwith %}
+    </div>
+
+    <div class="hero-page">
+        <span class="hero-badge">
+            <i class="fa-solid fa-satellite-dish"></i> Live Market Intelligence Platform
+        </span>
+
+        <h1 class="hero-title">
+            Smarter Farming.<br>
+            <span class="green">Better Markets.</span>
+        </h1>
+
+        <p class="hero-sub">
+            A real-time data platform that connects farmers directly to vendors —
+            fair prices, crop demand insights, agri-inputs & government schemes, all in one place.
+        </p>
+
+        <div class="choice-grid">
+            <!-- Farmer Card -->
+            <a href="{{ url_for('farmer_login') }}" class="choice-card farmer-card" id="farmer-choice">
+                <div class="choice-icon">
+                    <i class="fa-solid fa-tractor"></i>
+                </div>
+                <h2>I am a Farmer</h2>
+                <p>Access live prices, post your harvest, see buyer demands & get crop recommendations.</p>
+                <span class="choice-cta">
+                    <i class="fa-solid fa-arrow-right"></i> Farmer Login
+                </span>
+            </a>
+
+            <!-- Vendor Card -->
+            <a href="{{ url_for('vendor_login') }}" class="choice-card vendor-card" id="vendor-choice">
+                <div class="choice-icon">
+                    <i class="fa-solid fa-store"></i>
+                </div>
+                <h2>I am a Vendor</h2>
+                <p>Track market arrivals, post crop demands, and sell agri-inputs to farmers.</p>
+                <span class="choice-cta">
+                    <i class="fa-solid fa-arrow-right"></i> Vendor Login
+                </span>
+            </a>
+        </div>
+
+        <p class="hero-register">
+            New here?
+            <a href="{{ url_for('register_farmer') }}">Register as Farmer</a>
+            &nbsp;·&nbsp;
+            <a href="{{ url_for('register_vendor') }}">Register as Vendor</a>
+        </p>
+
+        <!-- Stats strip -->
+        <div class="stats-strip">
+            <div class="strip-stat">
+                <span class="s-val">10K+</span>
+                <span class="s-key">Farmers Connected</span>
+            </div>
+            <div class="strip-stat">
+                <span class="s-val">₹2.4Cr</span>
+                <span class="s-key">Trade Volume</span>
+            </div>
+            <div class="strip-stat">
+                <span class="s-val">500+</span>
+                <span class="s-key">Vendors Active</span>
+            </div>
+            <div class="strip-stat">
+                <span class="s-val">5</span>
+                <span class="s-key">Govt Schemes Listed</span>
+            </div>
+        </div>
+    </div>
+
+</body>
+
+</html>
